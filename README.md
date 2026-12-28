@@ -13,7 +13,14 @@ Analyzing gender representation and infrastructure quality in Mumbai, Delhi, and
 | Delhi | 0.38 | 1.58 | 0.21 | 500 |
 | Navi Mumbai | 0.48 | 1.49 | 0.24 | 437 |
 
-Women are significantly underrepresented in public spaces across all three cities, comprising only 21-24% of visible pedestrians.
+The [annotation notebook](notebooks/02_annotations.ipynb) averages the share of
+pedestrians coded as women across annotations with at least one pedestrian.
+The mean ranges from 20.9% to 23.5%. A view with one pedestrian gets the same
+weight as a crowded view. These means describe the annotated imagery.
+
+The count averages include all 1,947 annotations of 1,942 tasks, including five
+additional ratings in Delhi. Counts above ten enter as 15. The share averages
+use 378 annotations in Delhi, 427 in Mumbai, and 247 in Navi Mumbai.
 
 ### By Road Type
 
@@ -24,7 +31,9 @@ Women are significantly underrepresented in public spaces across all three citie
 | Tertiary | 0.19 | 293 |
 | Residential | 0.24 | 1,362 |
 
-Proportion of women is lowest on primary/secondary roads and highest in residential areas.
+The average share is lowest on primary roads and highest on residential roads.
+The table counts all annotations. The share averages use 50 primary, 112 secondary,
+177 tertiary, and 698 residential annotations with pedestrians.
 
 ### Infrastructure
 
@@ -90,6 +99,10 @@ uv run jupyter notebook notebooks/02_annotations.ipynb
 - **Sampled locations**: 7,000 road segments (2,500 Mumbai, 2,500 Delhi, 2,000 Navi Mumbai)
 - **Annotated images**: 1,942 tasks with human annotations
 - **Annotation fields**: women_count, men_count, potholes, litter, footpath, lane_markings, land_use
+
+The sampler draws uniformly from pieces of OpenStreetMap edges. More densely
+mapped roads can contribute more points per mile. Samples retain `length_m`
+when the road cache includes it. The notebook averages do not use length weights.
 
 ## Directory Structure
 

@@ -213,6 +213,8 @@ def get_roads_for_city(
     print("Segmenting roads...")
     segments = _segment_roads(roads)
 
+    if not segments:
+        raise ValueError(f"No road segments found for {config.name}")
     df = pd.DataFrame(segments)
     df["segment_id"] = range(len(df))
     df.to_csv(roads_path, index=False)
@@ -256,12 +258,14 @@ def sample_city(
         )
 
     config = CITY_CONFIGS[city_key]
-    n = n_samples or config.default_samples
+    n = config.default_samples if n_samples is None else n_samples
 
     roads_df = get_roads_for_city(
         city, force_download=force_download, roads_dir=roads_dir
     )
 
+    if roads_df.empty:
+        raise ValueError(f"No road segments found for {config.name}")
     if len(roads_df) < n:
         print(
             f"Warning: Only {len(roads_df)} segments available "
@@ -391,9 +395,18 @@ def sample_all_cities(
 
     combined = pd.concat(dfs, ignore_index=True)
     combined["location_id"] = [f"loc_{i:05d}" for i in range(len(combined))]
-    return combined[
-        ["location_id", "city", "lat", "lon", "segment_id", "osm_name", "osm_type"]
+    columns = [
+        "location_id",
+        "city",
+        "lat",
+        "lon",
+        "segment_id",
+        "osm_name",
+        "osm_type",
     ]
+    if "length_m" in combined.columns:
+        columns.append("length_m")
+    return combined[columns]
 
 
 CITY_COLORS = {

@@ -192,6 +192,7 @@ class StreetViewClient:
             "pitch": pitch,
             "fov": fov,
             "size": size,
+            "return_error_code": "true",
             "key": self.api_key,
         }
         if pano_id:
@@ -230,13 +231,15 @@ class StreetViewClient:
             )
 
         except requests.RequestException as e:
+            # HTTPError includes the request URL, which contains the API key.
+            error = str(e) if e.response is None else f"HTTP {e.response.status_code}"
             return ImageResult(
                 lat=lat,
                 lon=lon,
                 heading=heading,
                 pitch=pitch,
                 success=False,
-                error=str(e),
+                error=error,
             )
 
     def download_location_images(
@@ -320,7 +323,7 @@ def download_panorama_hires(
     pano_id : str
         Panorama ID from coverage check
     heading : int
-        Camera heading (0-360 degrees, 0=North, 90=East)
+        Horizontal angle in degrees from the panorama seam.
     output_path : str or Path
         Path to save the image
     pitch : int
@@ -400,7 +403,7 @@ def _crop_panorama(
     img : PIL.Image
         Full equirectangular panorama
     heading : int
-        Camera heading (0-360 degrees, 0=center of image for Google panoramas)
+        Horizontal angle in degrees, measured from the left edge of the image.
     pitch : int
         Camera pitch (-90 to 90)
     fov : int
@@ -463,7 +466,7 @@ def download_location_hires(
     output_dir : str or Path
         Directory to save images
     headings : list[int], optional
-        List of headings. Defaults to [0, 90, 180, 270].
+        Angles from the panorama seam in degrees. Defaults to [0, 90, 180, 270].
     pitch : int
         Camera pitch for all images
     fov : int

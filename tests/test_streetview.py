@@ -164,3 +164,23 @@ def test_metadata_request_failure_raises(monkeypatch, status):
         streetview.StreetViewAPIError, match=f"{status}: not authorized"
     ):
         client.check_coverage(10.77, 106.70)
+
+
+def test_missing_image_is_not_saved_as_a_gray_placeholder(monkeypatch, tmp_path):
+    def no_imagery(url, params, timeout):
+        response = Mock(headers={"Content-Type": "image/jpeg"}, content=b"placeholder")
+        if params.get("return_error_code") == "true":
+            response.status_code = 404
+            response.raise_for_status.side_effect = requests.HTTPError(
+                "404 for url containing test key", response=response
+            )
+        return response
+
+    monkeypatch.setattr(streetview.requests, "get", no_imagery)
+    target = tmp_path / "missing.jpg"
+    result = streetview.StreetViewClient(api_key="test", rate_limit=0).download_image(
+        19, 73, 90, target
+    )
+    assert not result.success
+    assert result.error == "HTTP 404"
+    assert not target.exists()
