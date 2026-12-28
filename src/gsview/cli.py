@@ -29,7 +29,7 @@ def main():
     "--n-samples",
     type=int,
     default=None,
-    help="Number of samples (overrides city default)",
+    help="Number of samples per city (overrides city default)",
 )
 @click.option("--seed", type=int, default=42, help="Random seed")
 @click.option("-o", "--output", type=click.Path(), default="data/samples/locations.csv")
@@ -38,11 +38,15 @@ def sample(city, n_samples, seed, output):
     click.echo(f"Sampling locations (seed={seed})...")
 
     if city == "all":
-        df = sample_all_cities(seed=seed)
+        counts = (
+            {city: n_samples for city in ("mumbai", "delhi", "navi_mumbai")}
+            if n_samples is not None
+            else None
+        )
+        df = sample_all_cities(n_samples=counts, seed=seed)
     else:
         df = sample_city(city, n_samples=n_samples, seed=seed)
-        df["location_id"] = [f"loc_{i:05d}" for i in range(len(df))]
-        df = df[["location_id", "city", "lat", "lon"]]
+        df.insert(0, "location_id", [f"loc_{i:05d}" for i in range(len(df))])
 
     df.to_csv(output, index=False)
     click.echo(f"Sampled {len(df)} locations")
